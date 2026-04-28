@@ -214,6 +214,13 @@ function adjustColorBrightness(hex, percent) {
        ((0|(1<<8) + b + (256 - b) * percent / 100).toString(16)).substr(1);
 }
 
+// Update Empty State visibility
+function updateEmptyState() {
+  const emptyState = document.getElementById('empty-state');
+  const hasWells = Object.keys(state.wells).length > 0;
+  emptyState.classList.toggle('visible', !hasWells);
+}
+
 // Render Grid
 function renderGrid() {
   const grid = document.getElementById('plate-grid');
@@ -229,7 +236,7 @@ function renderGrid() {
     header.className = 'grid-header clickable'; // Add class for cursor pointer if needed in CSS
     header.textContent = col;
     header.setAttribute('aria-label', `Selecionar Coluna ${col}`);
-    header.onclick = (e) => selectCol(col); // Direct selection
+    header.onclick = (e) => selectCol(col, e); // Direct selection
     header.style.cursor = 'pointer'; // Inline style for immediate feedback
     grid.appendChild(header);
   }
@@ -242,7 +249,7 @@ function renderGrid() {
     rowHeader.className = 'grid-header clickable';
     rowHeader.textContent = row;
     rowHeader.setAttribute('aria-label', `Selecionar Linha ${row}`);
-    rowHeader.onclick = (e) => selectRow(row); // Direct selection
+    rowHeader.onclick = (e) => selectRow(row, e); // Direct selection
     rowHeader.style.cursor = 'pointer';
     grid.appendChild(rowHeader);
     
@@ -253,6 +260,7 @@ function renderGrid() {
       grid.appendChild(well);
     }
   });
+  updateEmptyState();
 }
 
 /**
@@ -329,8 +337,10 @@ function updateSelectionUI() {
     toolbar.classList.add('visible');
     document.getElementById('selection-count').textContent = `${count} poço${count !== 1 ? 's' : ''} selecionado${count !== 1 ? 's' : ''}`;
     document.getElementById('selection-count').setAttribute('aria-live', 'polite');
+    document.getElementById('toast-container').classList.add('toast-container--lifted');
   } else {
     toolbar.classList.remove('visible');
+    document.getElementById('toast-container').classList.remove('toast-container--lifted');
   }
 }
 
@@ -457,15 +467,19 @@ function promptAddCategory() {
   
   const colors = ['#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#00BCD4', '#009688', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF5722', '#795548'];
   color = colors[Math.floor(Math.random() * colors.length)];
+  colorPicker.value = color;
   
   addItem.addEventListener('focusout', () => {
     const categoryName = document.getElementById('new-category-name').value
     if (!categoryName) return;
     let pattern = categoryName.substring(0, 2).toUpperCase();
     
-    state.categories.forEach(c => {
-      c.pattern === pattern ? pattern += '2' : pattern = categoryName.substring(0, 2).toUpperCase();
-    })
+    const patterns = state.categories.map(c => c.pattern);
+    let suffix = 2;
+    while (patterns.includes(pattern)) {
+      pattern = categoryName.substring(0, 2).toUpperCase() + suffix;
+      suffix++;
+    }
     addCategory(categoryName, color, pattern);
   });
 }
@@ -580,6 +594,7 @@ function renderStats() {
   }
   
   renderChart(chartLabels, chartData, chartColors);
+  updateEmptyState();
 }
 
 function renderChart(labels, data, colors) {
@@ -625,7 +640,7 @@ function renderChart(labels, data, colors) {
 }
 
 // Advanced Selection Functions
-function selectRow(rowLetter) {
+function selectRow(rowLetter, event) {
     if (!['A','B','C','D','E','F','G','H'].includes(rowLetter)) return;
     
     const addToSelection = event && (event.ctrlKey || event.metaKey);
@@ -638,7 +653,7 @@ function selectRow(rowLetter) {
     showToast(`Linha ${rowLetter} selecionada`, 'info');
 }
 
-function selectCol(colNumber) {
+function selectCol(colNumber, event) {
     if (isNaN(colNumber) || colNumber < 1 || colNumber > 12) return;
     
     const addToSelection = event && (event.ctrlKey || event.metaKey);
@@ -694,7 +709,7 @@ function hideTooltip() {
 }
 
 // Toast Notifications
-function showToast(message, type = 'info', duration = 500) {
+function showToast(message, type = 'info', duration = 3000) {
   const container = document.getElementById('toast-container');
   
   const toast = document.createElement('div');
@@ -836,7 +851,6 @@ function setupEventListeners() {
   document.getElementById('save-layout').onclick = saveLayout;
   document.getElementById('export-excel').onclick = exportExcel;
   document.getElementById('print-layout').onclick = printLayout;
-  document.getElementById('print-layout').onclick = printLayout;
   document.getElementById('undo').onclick = undo;
   document.getElementById('redo').onclick = redo;
 
@@ -888,11 +902,17 @@ function setupEventListeners() {
   
   // Sidebar toggles
   document.getElementById('left-sidebar-toggle').onclick = () => {
-    document.getElementById('left-sidebar').classList.toggle('open');
+    const sidebar = document.getElementById('left-sidebar');
+    const btn = document.getElementById('left-sidebar-toggle');
+    sidebar.classList.toggle('open');
+    btn.setAttribute('aria-expanded', sidebar.classList.contains('open').toString());
   };
   
   document.getElementById('right-sidebar-toggle').onclick = () => {
-    document.getElementById('right-sidebar').classList.toggle('open');
+    const sidebar = document.getElementById('right-sidebar');
+    const btn = document.getElementById('right-sidebar-toggle');
+    sidebar.classList.toggle('open');
+    btn.setAttribute('aria-expanded', sidebar.classList.contains('open').toString());
   };
   
   // Plate data inputs
@@ -915,7 +935,9 @@ function setupEventListeners() {
   document.getElementById('researcher').onchange = () => saveHistory();
   
   document.getElementById('category-list').onmouseover = (e) => {
-    const item = e.target.closest('.category-item').querySelector('.category-name');
+    const closestItem = e.target.closest('.category-item');
+    if (!closestItem) return;
+    const item = closestItem.querySelector('.category-name');
     if (item) {
       Object.keys(state.wells).forEach(wellId => {
         if (state.wells[wellId].category !== state.categories.find(cat => cat.name === item.innerText).id) {
@@ -1139,6 +1161,11 @@ function importLayout() {
           state.plateName = data.plateName || '';
           state.plateDate = data.plateDate || '';
           state.researcher = data.researcher || '';
+
+          if (data.categories && data.categories.length > 0) {
+            state.categories = data.categories;
+            saveCategories();
+          }
           
           document.getElementById('plate-name').value = state.plateName;
           document.getElementById('plate-date').value = state.plateDate;
@@ -1148,6 +1175,7 @@ function importLayout() {
           savePlateData();
           renderGrid();
           renderCategories();
+          renderLegend();
           renderStats();
           saveHistory();
           showToast('Importação realizada', 'success');
@@ -1174,7 +1202,7 @@ function selectAll() {
 }
 
 function clearAll() {
-  // if (confirm('Tem certeza que deseja limpar todos os poços?')) {
+  if (confirm('Tem certeza que deseja limpar todos os poços?')) {
     state.wells = {};
     state.selectedWells.clear();
     saveWells();
@@ -1184,7 +1212,7 @@ function clearAll() {
     updateSelectionUI();
     saveHistory();
     showToast('Todos os poços limpos', 'success');
-  // }
+  }
 }
 
 function clearSelected() {
