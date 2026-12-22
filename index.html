@@ -1,315 +1,921 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Designer de Microplacas</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-    <!-- Toast Container -->
-    <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-atomic="true"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>cerdeira.software — Serviços</title>
+    <meta name="description" content="Sistemas web, APIs, automações e agentes de IA sob medida. Java, Spring Boot e Angular, direto com quem constrói." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #0a0a0a;
+        --paper: #ffffff;
+        --red: #e63312;
+        --yellow: #ffd400;
+        --blue: #1a3fd6;
+        --muted: #3d3d3d;
+        --line: #0a0a0a;
+        --term-bg: #0a0a0a;
+        --term-ink: #f2f2f2;
+        --term-green: #37e05a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0a0a;
+          --ink: #ffffff;
+          --paper: #0a0a0a;
+          --muted: #c9c9c9;
+          --line: #ffffff;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .marquee-track { animation: none !important; }
+        * { transition: none !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", Helvetica, Arial, sans-serif;
+        font-size: 17px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      ::selection { background: var(--yellow); color: #0a0a0a; }
+      a { color: inherit; }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button { min-height: 44px; cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-    <!-- Header -->
-    <header class="app-header">
-        <div class="header-content">
-            <h2 class="app-title">Designer de Microplacas</h2>
-            <div class="header-actions">
-                <button class="btn-icon" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema claro/escuro" aria-tooltip="Alternar tema claro/escuro">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="5"/>
-                        <line x1="12" y1="1" x2="12" y2="3"/>
-                        <line x1="12" y1="21" x2="12" y2="23"/>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                        <line x1="1" y1="12" x2="3" y2="12"/>
-                        <line x1="21" y1="12" x2="23" y2="12"/>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-                    </svg>
-                </button>
-                <button class="btn-icon" id="high-contrast-toggle" aria-label="Alternar alto contraste" title="Modo alto contraste" aria-tooltip="Modo alto contraste">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"/>
-                        <path d="M12 2v20"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+      @media (min-width: 800px) { .wrap { padding: 0 40px; } }
+
+      /* ---------- top bar ---------- */
+      .topbar {
+        border-bottom: 4px solid var(--line);
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg);
+      }
+      .topbar-in {
+        display: flex; align-items: stretch; justify-content: space-between;
+        gap: 12px; min-height: 56px;
+      }
+      .brand {
+        display: flex; align-items: center; gap: 10px;
+        font-family: "IBM Plex Mono", monospace; font-weight: 700;
+        font-size: 17px; text-decoration: none; padding: 8px 0;
+        letter-spacing: -0.02em;
+      }
+      .brand .sq { width: 18px; height: 18px; background: var(--red); flex: none; }
+      .brand .dot { color: var(--red); }
+      .nav { display: none; align-items: stretch; }
+      .nav a {
+        display: flex; align-items: center; padding: 0 16px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
+        text-transform: uppercase; text-decoration: none;
+        border-left: 3px solid var(--line);
+      }
+      .nav a:hover { background: var(--yellow); color: #0a0a0a; }
+      .nav a.cta { background: var(--ink); color: var(--bg); }
+      .nav a.cta:hover { background: var(--red); color: #fff; }
+      @media (min-width: 760px) { .nav { display: flex; } }
+      .top-meta {
+        display: flex; align-items: center;
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700;
+        text-transform: uppercase;
+      }
+      @media (min-width: 760px) { .top-meta { display: none; } }
+
+      /* ---------- hero ---------- */
+      .hero { border-bottom: 4px solid var(--line); }
+      .hero-grid {
+        display: grid; gap: 0;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-grid > * { min-width: 0; }
+      @media (min-width: 960px) {
+        .hero-grid { grid-template-columns: 1.15fr 0.85fr; }
+      }
+      .hero-copy { padding: 40px 0 36px; }
+      @media (min-width: 960px) {
+        .hero-copy { padding: 64px 48px 56px 0; border-right: 4px solid var(--line); }
+      }
+      .kicker {
+        display: inline-block; background: var(--ink); color: var(--bg);
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        padding: 6px 10px; margin-bottom: 22px; max-width: 100%;
+      }
+      h1 {
+        margin: 0; font-weight: 900; text-transform: uppercase;
+        font-size: clamp(36px, 8.2vw, 92px);
+        overflow-wrap: break-word;
+        line-height: 0.94; letter-spacing: -0.025em;
+      }
+      h1 .hl { background: var(--yellow); color: #0a0a0a; padding: 0 0.08em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      h1 .rd { color: var(--red); }
+      .lede {
+        margin: 26px 0 0; font-size: clamp(18px, 2.4vw, 22px);
+        font-weight: 500; max-width: 34em; color: var(--muted);
+      }
+      .lede strong { color: var(--ink); }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 10px;
+        min-height: 52px; padding: 12px 22px;
+        border: 3px solid var(--line); background: var(--paper);
+        font-weight: 800; text-transform: uppercase; font-size: 15px;
+        letter-spacing: 0.02em; text-decoration: none;
+        box-shadow: 6px 6px 0 var(--line);
+        transition: transform 80ms ease, box-shadow 80ms ease, background 80ms ease;
+      }
+      .btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--line); }
+      .btn:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--line); }
+      .btn.primary { background: var(--red); color: #fff; border-color: var(--line); }
+      .btn.primary:hover { background: #c92a0d; }
+      .hero-facts {
+        display: flex; flex-wrap: wrap; gap: 0; margin-top: 38px;
+        border: 3px solid var(--line); width: fit-content; max-width: 100%;
+      }
+      .hero-facts div {
+        padding: 10px 16px; font-family: "IBM Plex Mono", monospace;
+        font-size: 13px; font-weight: 700; text-transform: uppercase;
+      }
+      .hero-facts div + div { border-left: 3px solid var(--line); }
+      @media (max-width: 560px) {
+        .hero-facts { width: 100%; }
+        .hero-facts div { flex: 1 1 40%; text-align: center; }
+        .hero-facts div + div { border-left: none; }
+        .hero-facts div:nth-child(even) { border-left: 3px solid var(--line); }
+        .hero-facts div:nth-child(n+3) { border-top: 3px solid var(--line); }
+      }
+
+      /* ---------- terminal ---------- */
+      .hero-term { padding: 0 0 40px; }
+      @media (min-width: 960px) { .hero-term { padding: 64px 0 56px 48px; } }
+      .terminal {
+        background: var(--term-bg); color: var(--term-ink);
+        border: 4px solid var(--line);
+        box-shadow: 10px 10px 0 var(--red);
+        font-family: "IBM Plex Mono", monospace;
+        display: flex; flex-direction: column;
+        height: 100%; min-height: 380px;
+      }
+      .term-head {
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 2px solid #333; padding: 10px 14px;
+        font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.06em; color: #bdbdbd;
+      }
+      .term-head .lights { display: flex; gap: 7px; }
+      .term-head .lights i { width: 12px; height: 12px; display: block; }
+      .term-head .lights i:nth-child(1) { background: var(--red); }
+      .term-head .lights i:nth-child(2) { background: var(--yellow); }
+      .term-head .lights i:nth-child(3) { background: var(--term-green); }
+      .term-out {
+        flex: 1; overflow-y: auto; padding: 16px 16px 8px;
+        font-size: 14.5px; line-height: 1.65;
+        max-height: 420px; white-space: pre-wrap; word-break: break-word;
+      }
+      .term-out .p { color: var(--term-green); font-weight: 700; }
+      .term-out .y { color: var(--yellow); font-weight: 700; }
+      .term-out .r { color: #ff6a4d; font-weight: 700; }
+      .term-out .dim { color: #9a9a9a; }
+      .term-out a { color: var(--yellow); }
+      .term-line { display: flex; align-items: center; gap: 8px; padding: 10px 16px 16px; }
+      .term-line .p { color: var(--term-green); font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+      .term-line input {
+        flex: 1; min-width: 0; background: transparent; border: none;
+        color: var(--term-ink); font-family: inherit; font-size: 15px;
+        caret-color: var(--yellow); min-height: 36px; padding: 4px 0;
+      }
+      .term-line input:focus { outline: none; }
+      .term-line input::placeholder { color: #6e6e6e; }
+      .term-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 16px; }
+      .chip {
+        background: transparent; color: var(--term-ink);
+        border: 2px solid #4a4a4a; padding: 6px 12px; min-height: 38px;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
+      }
+      .chip:hover { border-color: var(--yellow); color: var(--yellow); }
+
+      /* ---------- marquee ---------- */
+      .marquee {
+        background: var(--yellow); color: #0a0a0a;
+        border-bottom: 4px solid var(--line);
+        overflow: hidden; padding: 10px 0;
+      }
+      .marquee-track {
+        display: flex; width: max-content;
+        animation: scroll 26s linear infinite;
+        font-weight: 900; text-transform: uppercase; font-size: 19px;
+        letter-spacing: 0.02em; white-space: nowrap;
+      }
+      .marquee-track span { padding-right: 14px; }
+      @keyframes scroll { to { transform: translateX(-50%); } }
+
+      /* ---------- sections ---------- */
+      section { border-bottom: 4px solid var(--line); }
+      .sec-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 24px;
+        padding: 48px 0 8px;
+      }
+      .sec-num {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 15px;
+        background: var(--red); color: #fff; padding: 4px 10px;
+      }
+      h2 {
+        margin: 0; font-weight: 900; text-transform: uppercase;
+        font-size: clamp(34px, 6vw, 60px); line-height: 0.98; letter-spacing: -0.02em;
+      }
+      .sec-sub { margin: 14px 0 0; max-width: 42em; color: var(--muted); font-weight: 500; font-size: 18px; }
+      .sec-body { padding: 32px 0 56px; }
+
+      /* services list */
+      .svc { border: 4px solid var(--line); }
+      .svc + .svc { border-top: none; }
+      .svc-head {
+        width: 100%; display: grid; text-align: left; background: var(--paper);
+        grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px 18px;
+        padding: 22px 20px; border: none; min-height: 44px;
+      }
+      .svc-head:hover { background: var(--yellow); color: #0a0a0a; }
+      .svc-head:hover .svc-tag { border-color: #0a0a0a; color: #0a0a0a; }
+      .svc-no {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 22px;
+        color: var(--red);
+      }
+      .svc-head:hover .svc-no { color: #0a0a0a; }
+      .svc-title { font-weight: 900; text-transform: uppercase; font-size: clamp(21px, 3.4vw, 32px); line-height: 1.05; letter-spacing: -0.01em; }
+      .svc-plus { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 28px; line-height: 1; }
+      .svc.open .svc-plus { transform: rotate(45deg); }
+      .svc-plus { transition: transform 120ms ease; }
+      .svc-body { display: none; border-top: 3px solid var(--line); }
+      .svc.open .svc-body { display: grid; }
+      @media (min-width: 860px) {
+        .svc.open .svc-body { grid-template-columns: 1.2fr 0.8fr; }
+        .svc-deliver { border-left: 3px solid var(--line); }
+      }
+      .svc-desc { padding: 22px 20px; }
+      .svc-desc p { margin: 0 0 14px; color: var(--muted); font-weight: 500; }
+      .svc-desc p strong { color: var(--ink); }
+      .svc-tag {
+        display: inline-block; border: 2px solid var(--line); padding: 3px 9px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700;
+        text-transform: uppercase; margin: 0 6px 6px 0;
+      }
+      .svc-deliver { padding: 22px 20px; background: var(--bg); }
+      .svc-deliver h3 {
+        margin: 0 0 12px; font-family: "IBM Plex Mono", monospace; font-size: 13px;
+        text-transform: uppercase; letter-spacing: 0.08em;
+      }
+      .svc-deliver ul { margin: 0; padding: 0; list-style: none; }
+      .svc-deliver li {
+        padding: 7px 0 7px 26px; position: relative; font-weight: 600;
+        border-bottom: 2px solid var(--line);
+      }
+      .svc-deliver li:last-child { border-bottom: none; }
+      .svc-deliver li::before {
+        content: "→"; position: absolute; left: 0; font-weight: 900; color: var(--red);
+      }
+      @media (max-width: 560px) {
+        .svc-head { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 18px 14px; }
+        .svc-desc, .svc-deliver { padding: 18px 14px; }
+      }
+
+      /* audience */
+      .aud { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 860px) { .aud { grid-template-columns: repeat(3, 1fr); } }
+      .aud-card {
+        border: 4px solid var(--line); padding: 26px 22px; background: var(--paper);
+        box-shadow: 8px 8px 0 var(--line);
+      }
+      .aud-card:nth-child(1) { box-shadow: 8px 8px 0 var(--red); }
+      .aud-card:nth-child(2) { box-shadow: 8px 8px 0 var(--yellow); }
+      .aud-card:nth-child(3) { box-shadow: 8px 8px 0 var(--blue); }
+      .aud-card .who {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.08em; color: var(--red);
+        margin-bottom: 12px;
+      }
+      .aud-card h3 { margin: 0 0 10px; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
+      .aud-card p { margin: 0; color: var(--muted); font-weight: 500; }
+
+      /* process */
+      .steps { display: grid; border: 4px solid var(--line); grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 860px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+      .step { padding: 26px 22px 30px; }
+      .step + .step { border-top: 4px solid var(--line); }
+      @media (min-width: 860px) {
+        .step + .step { border-top: none; border-left: 4px solid var(--line); }
+      }
+      .step .n {
+        font-size: 56px; font-weight: 900; line-height: 1; letter-spacing: -0.03em;
+        -webkit-text-stroke: 2.5px var(--ink); color: transparent;
+      }
+      .step:nth-child(2) .n { color: var(--yellow); -webkit-text-stroke: 2.5px var(--ink); }
+      .step:nth-child(4) .n { color: var(--red); -webkit-text-stroke: 2.5px var(--ink); }
+      .step h3 { margin: 16px 0 8px; font-size: 21px; font-weight: 900; text-transform: uppercase; }
+      .step p { margin: 0; color: var(--muted); font-weight: 500; }
+      .process-note {
+        margin-top: 20px; border: 3px dashed var(--line); padding: 16px 20px;
+        font-weight: 600;
+      }
+      .process-note strong { background: var(--yellow); color: #0a0a0a; padding: 0 6px; }
+
+      /* stack */
+      .stack-table { border: 4px solid var(--line); }
+      .stack-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .stack-row + .stack-row { border-top: 3px solid var(--line); }
+      @media (min-width: 760px) { .stack-row { grid-template-columns: 240px 1fr; } }
+      .stack-k {
+        padding: 16px 20px; font-family: "IBM Plex Mono", monospace; font-weight: 700;
+        text-transform: uppercase; font-size: 14px; letter-spacing: 0.06em;
+        background: var(--ink); color: var(--bg);
+        display: flex; align-items: center;
+      }
+      .stack-v { padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .stack-v .svc-tag { margin: 0; font-size: 13px; padding: 5px 11px; }
+
+      /* faq */
+      .faq { border: 4px solid var(--line); }
+      .faq-item + .faq-item { border-top: 3px solid var(--line); }
+      .faq-q {
+        width: 100%; text-align: left; background: var(--paper); border: none;
+        padding: 20px; display: flex; justify-content: space-between; gap: 16px;
+        align-items: center; font-weight: 800; font-size: 19px;
+      }
+      .faq-q:hover { background: var(--yellow); color: #0a0a0a; }
+      .faq-q .svc-plus { flex: none; }
+      .faq-item.open .svc-plus { transform: rotate(45deg); }
+      .faq-a { display: none; padding: 0 20px 22px; color: var(--muted); font-weight: 500; max-width: 46em; }
+      .faq-item.open .faq-a { display: block; }
+      .faq-a strong { color: var(--ink); }
+
+      /* contact */
+      .contact { background: var(--ink); color: var(--bg); }
+      .contact .sec-num { background: var(--yellow); color: #0a0a0a; }
+      .contact .sec-sub { color: var(--bg); opacity: 0.75; }
+      .contact-grid { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 960px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
+      .contact-big {
+        font-size: clamp(30px, 4.6vw, 48px); font-weight: 900; text-transform: uppercase;
+        line-height: 1.02; letter-spacing: -0.015em; margin: 0 0 18px;
+      }
+      .contact-big .y { color: var(--yellow); }
+      .contact p.intro { margin: 0 0 26px; font-weight: 500; opacity: 0.85; max-width: 32em; }
+      .handle-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+        border: 3px solid var(--bg); padding: 16px 18px; width: fit-content; max-width: 100%;
+      }
+      .handle-row .lbl {
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; width: 100%;
+      }
+      .handle { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 20px; word-break: break-all; }
+      .copy-btn {
+        background: var(--yellow); color: #0a0a0a; border: 3px solid var(--bg);
+        font-weight: 800; text-transform: uppercase; font-size: 13px;
+        padding: 8px 16px; min-height: 44px;
+      }
+      .copy-btn:hover { background: var(--red); color: #fff; }
+
+      .brief { border: 4px solid var(--bg); padding: 24px 22px; background: var(--paper); color: var(--ink); }
+      .brief h3 { margin: 0 0 6px; font-size: 23px; font-weight: 900; text-transform: uppercase; }
+      .brief .hint { margin: 0 0 20px; color: var(--muted); font-weight: 500; font-size: 15.5px; }
+      .field { margin-bottom: 18px; }
+      .field label {
+        display: block; font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px;
+      }
+      .field select, .field textarea {
+        width: 100%; border: 3px solid var(--line); background: var(--paper);
+        padding: 12px 14px; min-height: 52px; border-radius: 0; font-weight: 600;
+      }
+      .field textarea { min-height: 96px; resize: vertical; }
+      .brief-out {
+        display: none; margin-top: 20px; border: 3px dashed var(--line);
+        padding: 16px; font-family: "IBM Plex Mono", monospace; font-size: 14px;
+        line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+      }
+      .brief-out.show { display: block; }
+      .brief-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+      .brief .btn { box-shadow: 5px 5px 0 var(--line); }
+
+      footer {
+        padding: 28px 0 calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .foot-in {
+        display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between;
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 700;
+        text-transform: uppercase;
+      }
+      .foot-in .r { color: var(--red); }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="#topo"><span class="sq" aria-hidden="true"></span><span>cerdeira<span class="dot">.</span>software</span></a>
+        <span class="top-meta">São Paulo / BR</span>
+        <nav class="nav" aria-label="Seções">
+          <a href="#servicos">Serviços</a>
+          <a href="#processo">Processo</a>
+          <a href="#stack">Stack</a>
+          <a href="#faq">FAQ</a>
+          <a class="cta" href="#contato">Começar →</a>
+        </nav>
+      </div>
     </header>
 
-    <!-- Toolbar -->
-    <nav class="toolbar" role="toolbar" aria-label="Barra de ferramentas">
-        <div class="toolbar-section">
-            <span class="toolbar-label">Arquivo</span>
-            <button class="btn btn--primary btn--sm" id="new-layout" aria-label="Criar novo layout" aria-tooltip="Criar novo layout">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="5" x2="12" y2="19"/>
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                <span class="btn-text">Novo</span>
-            </button>
-            <button class="btn btn--secondary btn--sm" id="save-layout" aria-label="Salvar layout" aria-tooltip="Salvar layout">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                    <polyline points="17 21 17 13 7 13 7 21"/>
-                    <polyline points="7 3 7 8 15 8"/>
-                </svg>
-                <span class="btn-text">Salvar</span>
-            </button>
-            <button class="btn btn--secondary btn--sm" id="import-layout">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-                <span class="btn-text">Importar JSON</span>
-            </button>
-        </div>
-        
-        <div class="toolbar-divider"></div>
-        
-        <div class="toolbar-section">
-            <span class="toolbar-label">Exportar</span>
-            <button class="btn btn--secondary btn--sm" id="export-excel" aria-label="Exportar para Excel" aria-tooltip="Exportar para Excel">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="9" y1="15" x2="15" y2="15"/>
-                </svg>
-                <span class="btn-text">Excel</span>
-            </button>
-            <button class="btn btn--secondary btn--sm" id="export-json" aria-label="Exportar para JSON" aria-tooltip="Exportar para JSON">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                    <line x1="9" y1="15" x2="15" y2="15"/>
-                </svg>
-                <span class="btn-text">JSON</span>
-            </button>
-            <button class="btn btn--secondary btn--sm" id="print-layout" aria-label="Imprimir layout" aria-tooltip="Imprimir layout">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 6 2 18 2 18 9"/>
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-                    <rect x="6" y="14" width="12" height="8"/>
-                </svg>
-                <span class="btn-text">Imprimir</span>
-            </button>
-        </div>
-        
-        <div class="toolbar-divider"></div>
-        
-        <div class="toolbar-section">
-            <span class="toolbar-label">Edição</span>
-            <button class="btn btn--secondary btn--sm" id="undo" aria-label="Desfazer" disabled aria-tooltip="Desfazer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 7v6h6"/>
-                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-                </svg>
-                <span class="btn-text">Desfazer</span>
-            </button>
-            <button class="btn btn--secondary btn--sm" id="redo" aria-label="Refazer" disabled aria-tooltip="Refazer">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 7v6h-6"/>
-                    <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
-                </svg>
-                <span class="btn-text">Refazer</span>
-            </button>
-        </div>
-        
-        <div class="toolbar-divider"></div>
-        
-        <div class="toolbar-section">
-            <button class="btn btn--outline btn--sm" id="select-all">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <path d="M9 11l3 3L22 4"/>
-                </svg>
-                <span class="btn-text">Selecionar Tudo</span>
-            </button>
-            <button class="btn btn--outline btn--sm" id="clear-all">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="15" y1="9" x2="9" y2="15"/>
-                    <line x1="9" y1="9" x2="15" y2="15"/>
-                </svg>
-                <span class="btn-text">Limpar Tudo</span>
-            </button>
-        </div>
-    </nav>
+    <main id="topo">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <span class="kicker">Software sob medida — São Paulo / remoto</span>
+            <h1>Software que <span class="hl">resolve</span>.<br />Sem <span class="rd">enrolação</span>.</h1>
+            <p class="lede">
+              Sistemas web, APIs, automações e agentes de IA construídos
+              <strong>direto com quem programa</strong> — sem camada comercial,
+              sem template genérico, sem reunião que podia ser um commit.
+            </p>
+            <div class="hero-actions">
+              <a class="btn primary" href="#servicos">Ver serviços ↓</a>
+              <a class="btn" href="#contato">Falar de um projeto</a>
+            </div>
+            <div class="hero-facts" aria-label="Resumo">
+              <div>Java + Spring</div>
+              <div>Angular</div>
+              <div>IA aplicada</div>
+              <div>Escopo fechado</div>
+            </div>
+          </div>
 
-    <!-- Main Content -->
-    <main class="app-main">
-        <!-- Left Sidebar -->
-        <aside class="sidebar sidebar--left" id="left-sidebar" aria-label="Categorias">
-            <button class="sidebar-toggle" id="left-sidebar-toggle" aria-label="Alternar sidebar esquerdo" aria-expanded="false">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
-                </svg>
-            </button>
-            
-            <div class="sidebar-content">
-                <div class="sidebar-header">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="18" height="18" rx="2"/>
-                        <line x1="9" y1="3" x2="9" y2="21"/>
-                        <line x1="15" y1="3" x2="15" y2="21"/>
-                        <line x1="3" y1="9" x2="21" y2="9"/>
-                        <line x1="3" y1="15" x2="21" y2="15"/>
-                    </svg>
-                    <h2>Categorias</h2>
-                </div>
-                
-                <div class="category-list" id="category-list" role="list">
-                    <!-- Categories will be rendered here -->
-                </div>
-                
-                <div class="sidebar-section">
-                    <h3 class="sidebar-section-title">Legenda</h3>
-                    <div class="legend" id="legend">
-                        <!-- Legend will be rendered here -->
-                    </div>
-                </div>
+          <div class="hero-term">
+            <div class="terminal" aria-label="Terminal interativo">
+              <div class="term-head">
+                <span>gabriel@cerdeira: ~/servicos</span>
+                <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="term-out" id="termOut" aria-live="polite"></div>
+              <form class="term-line" id="termForm">
+                <span class="p">gabriel@cerdeira:~$</span>
+                <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                       placeholder="digite um comando… (ajuda)" aria-label="Comando do terminal" />
+              </form>
+              <div class="term-chips" id="termChips"></div>
             </div>
-        </aside>
+          </div>
+        </div>
+      </div>
 
-        <!-- Grid Area -->
-        <section class="grid-area">
-            <div class="grid-container">
-                <div class="plate-grid" id="plate-grid" role="grid" aria-label="Grade de microplaca 8x12">
-                    <!-- Grid will be rendered here -->
-                </div>
-            </div>
-            
-            <div class="empty-state" id="empty-state">
-                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                    <line x1="9" y1="9" x2="15" y2="15"/>
-                    <line x1="15" y1="9" x2="9" y2="15"/>
-                </svg>
-                <h3>Nenhum layout criado</h3>
-                <p>Comece selecionando poços e aplicando categorias</p>
-                <button class="btn btn--primary" id="empty-state-create">Criar primeiro layout</button>
-            </div>
-        </section>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
 
-        <!-- Right Sidebar -->
-        <aside class="sidebar sidebar--right" id="right-sidebar" aria-label="Estatísticas e configurações">
-            <button class="sidebar-toggle" id="right-sidebar-toggle" aria-label="Alternar sidebar direito" aria-expanded="false">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="20" x2="18" y2="10"/>
-                    <line x1="12" y1="20" x2="12" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="14"/>
-                </svg>
-            </button>
-            
-            <div class="sidebar-content">
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Estatísticas</h3>
-                    </div>
-                    <div class="card__body">
-                        <div class="stat-item">
-                            <span class="stat-label">Total de poços:</span>
-                            <span class="stat-value" id="stat-total">96</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Poços preenchidos:</span>
-                            <span class="stat-value" id="stat-filled">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Poços vazios:</span>
-                            <span class="stat-value" id="stat-empty">96</span>
-                        </div>
-                        <div id="category-stats" class="category-stats">
-                            <!-- Category statistics will be rendered here -->
-                        </div>
-                        <div class="chart-container" style="margin-top: 20px; height: 200px; position: relative;">
-                            <canvas id="plate-chart"></canvas>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <div class="card__header">
-                        <h3>Configuração</h3>
-                    </div>
-                    <div class="card__body">
-                        <div class="form-group">
-                            <label class="form-label" for="plate-name">Nome da Placa:</label>
-                            <input type="text" id="plate-name" class="form-control" placeholder="Ex: Experimento 001" aria-label="Nome da placa">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="plate-date">Data:</label>
-                            <input type="date" id="plate-date" class="form-control" aria-label="Data da placa">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="researcher">Pesquisador:</label>
-                            <input type="text" id="researcher" class="form-control" placeholder="Nome do pesquisador" aria-label="Nome do pesquisador">
-                        </div>
-                    </div>
-                </div>
+      <!-- SERVIÇOS -->
+      <section id="servicos">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>Serviços</h2>
+          </div>
+          <p class="sec-sub">Seis frentes, um critério: só entra o que eu construo, entrego e sustento sozinho. Toque num serviço para abrir o que está incluído.</p>
+          <div class="sec-body" id="svcList"></div>
+        </div>
+      </section>
+
+      <!-- PARA QUEM -->
+      <section id="para-quem">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>Para quem</h2>
+          </div>
+          <div class="sec-body">
+            <div class="aud">
+              <article class="aud-card">
+                <div class="who">Pequenos negócios</div>
+                <h3>Cliente esperando resposta</h3>
+                <p>Clínica, pet shop, oficina, imobiliária: se o atendimento trava no WhatsApp e a agenda vive numa planilha, um agente que responde, qualifica e agenda paga o próprio custo.</p>
+              </article>
+              <article class="aud-card">
+                <div class="who">Equipes e operações</div>
+                <h3>Processo manual demais</h3>
+                <p>Relatório montado na mão, sistema que não conversa com o outro, retrabalho toda semana. Automação e integração cortam o trabalho repetitivo sem trocar tudo de uma vez.</p>
+              </article>
+              <article class="aud-card">
+                <div class="who">Devs e criadores</div>
+                <h3>Presença com identidade</h3>
+                <p>Portfólio e landing page com cara própria — geometria dura, alto contraste, terminal de verdade — em vez do mesmo template arredondado de todo mundo.</p>
+              </article>
             </div>
-        </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESSO -->
+      <section id="processo">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>Como funciona</h2>
+          </div>
+          <p class="sec-sub">Do primeiro papo à entrega, sem caixa-preta: você sabe o que entra, quanto custa e em que pé está — antes de assinar qualquer coisa.</p>
+          <div class="sec-body">
+            <div class="steps">
+              <div class="step">
+                <div class="n">1</div>
+                <h3>Conversa</h3>
+                <p>Você conta o problema, não a solução. Se software não for a resposta, eu digo na hora — e aponto o caminho mais curto.</p>
+              </div>
+              <div class="step">
+                <div class="n">2</div>
+                <h3>Escopo fechado</h3>
+                <p>Proposta com entregáveis, prazo e preço fechados por escrito. Nada de hora aberta estourando no fim do mês.</p>
+              </div>
+              <div class="step">
+                <div class="n">3</div>
+                <h3>Construção</h3>
+                <p>Ciclos curtos com algo utilizável a cada entrega. Você acompanha funcionando, não em slide de status.</p>
+              </div>
+              <div class="step">
+                <div class="n">4</div>
+                <h3>Entrega + suporte</h3>
+                <p>Código, acesso e documentação na sua mão. Ajustes e evolução combinados sem refém de fornecedor.</p>
+              </div>
+            </div>
+            <p class="process-note">Regra da casa: <strong>preço e escopo fechados antes de começar</strong>. Se o escopo mudar no caminho, a gente renegocia antes — nunca depois da fatura.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STACK -->
+      <section id="stack">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>Stack</h2>
+          </div>
+          <p class="sec-sub">Ferramenta escolhida pelo problema, não pela moda. O núcleo é o que uso todo dia em sistema corporativo de verdade.</p>
+          <div class="sec-body">
+            <div class="stack-table" id="stackTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>Perguntas diretas</h2>
+          </div>
+          <div class="sec-body">
+            <div class="faq" id="faqList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTATO -->
+      <section id="contato" class="contact">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-num">06</span>
+            <h2>Contato</h2>
+          </div>
+          <div class="sec-body contact-grid">
+            <div>
+              <p class="contact-big">Tem um problema?<br /><span class="y">Manda o problema.</span></p>
+              <p class="intro">
+                Não precisa chegar com especificação pronta. Descreva o que trava,
+                o que você faz na mão hoje e o que seria sucesso — eu devolvo com
+                caminho, escopo e preço.
+              </p>
+              <div class="handle-row">
+                <span class="lbl">Instagram — DM aberta</span>
+                <span class="handle" id="handleText">@gabrielcerdeira</span>
+                <button class="copy-btn" id="copyHandle" type="button">Copiar</button>
+              </div>
+            </div>
+
+            <div class="brief">
+              <h3>Monte sua mensagem</h3>
+              <p class="hint">Escolha o tipo de projeto, escreva duas linhas e copie o texto pronto para colar na DM.</p>
+              <div class="field">
+                <label for="briefType">Tipo de projeto</label>
+                <select id="briefType"></select>
+              </div>
+              <div class="field">
+                <label for="briefText">O problema, em poucas linhas</label>
+                <textarea id="briefText" placeholder="Ex.: recebo pedidos pelo WhatsApp e monto a planilha na mão toda noite. Quero automatizar isso."></textarea>
+              </div>
+              <div class="brief-actions">
+                <button class="btn primary" id="briefBuild" type="button">Gerar mensagem</button>
+                <button class="btn" id="briefCopy" type="button" hidden>Copiar texto</button>
+              </div>
+              <div class="brief-out" id="briefOut" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- Selection Toolbar (Floating Footer) -->
-    <div class="selection-toolbar" id="selection-toolbar" role="toolbar" aria-label="Ações de seleção">
-        <div class="selection-info">
-            <span id="selection-count" aria-live="polite">0 poços selecionados</span>
-        </div>
-        <div class="selection-actions">
-            <select id="apply-category" class="form-control" aria-label="Aplicar categoria aos poços selecionados">
-                <option value="">Aplicar Categoria...</option>
-            </select>
-            <button class="btn btn--secondary btn--sm" id="annotate-selected" aria-label="Anotar poços selecionados">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                </svg>
-                Anotar
-            </button>
-            <button class="btn btn--secondary btn--sm" id="clear-selected" aria-label="Limpar poços selecionados">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
-                Limpar
-            </button>
-            <button class="btn btn--outline btn--sm" id="cancel-selection" aria-label="Cancelar seleção">
-                Cancelar
-            </button>
-        </div>
-    </div>
+    <footer>
+      <div class="wrap foot-in">
+        <span>cerdeira<span class="r">.</span>software</span>
+        <span>Gabriel Cerdeira — São Paulo, BR</span>
+        <span>Java · Spring · Angular · IA</span>
+      </div>
+    </footer>
 
-    <!-- Annotation Modal -->
-    <div class="modal-backdrop" id="annotation-modal-backdrop">
-        <div class="modal" role="dialog" aria-labelledby="annotation-modal-title" aria-modal="true">
-            <div class="modal-header">
-                <h2 id="annotation-modal-title">Adicionar Anotação</h2>
-                <button class="btn-icon" id="close-annotation-modal" aria-label="Fechar modal">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
-                    </svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label" for="annotation-text">Anotação:</label>
-                    <textarea id="annotation-text" class="form-control" rows="4" placeholder="Digite sua anotação..." aria-label="Texto da anotação"></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn--outline" id="cancel-annotation">Cancelar</button>
-                <button class="btn btn--primary" id="save-annotation">Salvar</button>
-            </div>
-        </div>
-    </div>
+    <script>
+    (function () {
+      var SERVICES = [
+        {
+          title: "Sistemas web sob medida",
+          desc: "Painel interno, cadastro, fluxo de aprovação, área do cliente: o sistema que o seu processo pede, <strong>não o que um SaaS genérico impõe</strong>. Backend sólido, interface rápida e banco bem modelado desde o primeiro dia.",
+          tags: ["Java", "Spring Boot", "Angular", "PostgreSQL"],
+          deliver: ["Backend + frontend completos", "Banco de dados modelado e migrável", "Deploy em Docker, documentado", "Acesso e código 100% seus"]
+        },
+        {
+          title: "APIs REST e integrações",
+          desc: "Seus sistemas conversando entre si: <strong>API bem desenhada, autenticada e testada</strong>, integração com serviços externos, webhooks e sincronização de dados sem gambiarra escondida.",
+          tags: ["REST", "Webhooks", "Autenticação", "Testes de API"],
+          deliver: ["Endpoints documentados", "Coleção de testes pronta para rodar", "Tratamento de erro previsível", "Logs para diagnosticar sem adivinhar"]
+        },
+        {
+          title: "Agentes de IA e automação",
+          desc: "Atendimento que responde na hora, qualifica o contato e agenda — e automação do trabalho repetitivo que hoje consome sua equipe. <strong>IA aplicada ao processo</strong>, com regra clara de quando ela chama um humano.",
+          tags: ["Agentes de IA", "WhatsApp", "Automação", "LLMs"],
+          deliver: ["Agente treinado no seu contexto", "Fluxos de atendimento e agendamento", "Integração com suas ferramentas", "Ajuste fino com conversas reais"]
+        },
+        {
+          title: "Relatórios e documentos",
+          desc: "O relatório que hoje alguém monta na mão toda semana, gerado em segundos: <strong>PDF, planilha e documento padronizado</strong> direto dos seus dados, em lote ou sob demanda.",
+          tags: ["JasperReports", "PDF", "Planilhas", "Geração em lote"],
+          deliver: ["Layout fiel ao seu documento atual", "Geração individual ou em lote", "Via tela ou via API", "Histórico do que foi gerado"]
+        },
+        {
+          title: "Sites com identidade",
+          desc: "Portfólio e landing page para quem não quer parecer template: <strong>brutalismo suíço, alto contraste, geometria dura</strong> e, se fizer sentido, um terminal interativo de verdade — como o desta página.",
+          tags: ["Brutalista", "Terminal interativo", "Rápido", "Responsivo"],
+          deliver: ["Design exclusivo, sem tema pronto", "Carregamento leve, sem inchaço", "Funciona no celular e no desktop", "Texto direto, sem encheção"]
+        },
+        {
+          title: "Modernização e resgate",
+          desc: "Sistema legado que ninguém quer tocar, versão antiga travando a evolução, performance degradando: <strong>diagnóstico honesto e plano de atualização</strong> em etapas que não param a operação.",
+          tags: ["Java / Spring", "Angular", "Performance", "Legado"],
+          deliver: ["Diagnóstico com prioridades claras", "Atualização em etapas seguras", "Gargalos de performance corrigidos", "Sem reescrever o que funciona"]
+        }
+      ];
 
-    <script src="app.js"></script>
-</body>
+      var STACK = [
+        ["Backend", ["Java", "Spring Boot", "REST APIs", "JasperReports"]],
+        ["Frontend", ["Angular", "TypeScript", "Web Components", "HTML/CSS sem framework"]],
+        ["Dados", ["PostgreSQL", "Modelagem relacional", "Migrações versionadas"]],
+        ["Infra", ["Docker", "Kubernetes", "Pipelines de deploy", "IaC"]],
+        ["IA", ["Agentes", "LLMs locais (Ollama)", "Automação de processos"]]
+      ];
+
+      var FAQ = [
+        ["Quanto custa?", "Depende do escopo — e é por isso que a proposta vem <strong>fechada, por escrito, antes de começar</strong>: entregáveis, prazo e preço. Projeto pequeno e bem delimitado custa projeto pequeno; ninguém descobre o preço no fim."],
+        ["Em quanto tempo fica pronto?", "O prazo entra na proposta junto com o escopo. A construção é em ciclos curtos, então você vê algo funcionando cedo e pode ajustar a rota sem jogar trabalho fora."],
+        ["Você atende fora de São Paulo?", "Sim — o trabalho é remoto por padrão. Estou em São Paulo (Pirituba), então encontro presencial na capital é possível quando o projeto pede."],
+        ["Já tenho um sistema. Preciso trocar tudo?", "Quase nunca. O caminho comum é <strong>integrar, automatizar ou modernizar por etapas</strong>, mantendo o que funciona. Reescrever do zero só quando o diagnóstico prova que compensa."],
+        ["E depois da entrega?", "Código, acessos e documentação ficam com você — sem refém de fornecedor. Manutenção e evolução podem ser combinadas à parte, no ritmo que fizer sentido."],
+        ["Você faz só o site / só a API?", "Faço a parte que o problema pede: só o frontend, só o backend, só a integração ou o sistema inteiro. O escopo fechado deixa isso explícito desde o início."]
+      ];
+
+      /* ---------- services ---------- */
+      var svcList = document.getElementById("svcList");
+      SERVICES.forEach(function (s, i) {
+        var el = document.createElement("article");
+        el.className = "svc" + (i === 0 ? " open" : "");
+        var num = ("0" + (i + 1)).slice(-2);
+        el.innerHTML =
+          '<button class="svc-head" type="button" aria-expanded="' + (i === 0) + '">' +
+            '<span class="svc-no">' + num + '</span>' +
+            '<span class="svc-title">' + s.title + '</span>' +
+            '<span class="svc-plus" aria-hidden="true">+</span>' +
+          '</button>' +
+          '<div class="svc-body">' +
+            '<div class="svc-desc"><p>' + s.desc + '</p>' +
+              s.tags.map(function (t) { return '<span class="svc-tag">' + t + '</span>'; }).join("") +
+            '</div>' +
+            '<div class="svc-deliver"><h3>Entrega</h3><ul>' +
+              s.deliver.map(function (d) { return '<li>' + d + '</li>'; }).join("") +
+            '</ul></div>' +
+          '</div>';
+        var head = el.querySelector(".svc-head");
+        head.addEventListener("click", function () {
+          var open = el.classList.toggle("open");
+          head.setAttribute("aria-expanded", open);
+        });
+        svcList.appendChild(el);
+      });
+
+      /* ---------- stack ---------- */
+      var stackTable = document.getElementById("stackTable");
+      STACK.forEach(function (row) {
+        var el = document.createElement("div");
+        el.className = "stack-row";
+        el.innerHTML = '<div class="stack-k">' + row[0] + '</div><div class="stack-v">' +
+          row[1].map(function (t) { return '<span class="svc-tag">' + t + '</span>'; }).join("") + '</div>';
+        stackTable.appendChild(el);
+      });
+
+      /* ---------- faq ---------- */
+      var faqList = document.getElementById("faqList");
+      FAQ.forEach(function (item) {
+        var el = document.createElement("div");
+        el.className = "faq-item";
+        el.innerHTML =
+          '<button class="faq-q" type="button" aria-expanded="false"><span>' + item[0] + '</span><span class="svc-plus" aria-hidden="true">+</span></button>' +
+          '<div class="faq-a">' + item[1] + '</div>';
+        var q = el.querySelector(".faq-q");
+        q.addEventListener("click", function () {
+          var open = el.classList.toggle("open");
+          q.setAttribute("aria-expanded", open);
+        });
+        faqList.appendChild(el);
+      });
+
+      /* ---------- marquee ---------- */
+      var words = ["Java", "Spring Boot", "Angular", "PostgreSQL", "Docker", "Kubernetes", "Agentes de IA", "APIs REST", "JasperReports", "Automação"];
+      var chunk = words.map(function (w) { return "<span>" + w + " ✕</span>"; }).join("");
+      document.getElementById("marqueeTrack").innerHTML = chunk + chunk;
+
+      /* ---------- terminal ---------- */
+      var termOut = document.getElementById("termOut");
+      var termInput = document.getElementById("termInput");
+      var cmdHistory = [], histIdx = -1;
+
+      function print(html) {
+        var div = document.createElement("div");
+        div.innerHTML = html;
+        termOut.appendChild(div);
+        termOut.scrollTop = termOut.scrollHeight;
+      }
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function go(id) {
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      var COMMANDS = {
+        ajuda: function () {
+          print('<span class="y">comandos:</span> servicos · stack · processo · preco · sobre · contato · limpar');
+          print('<span class="dim">dica: as teclas ↑ ↓ navegam no histórico.</span>');
+        },
+        servicos: function () {
+          SERVICES.forEach(function (s, i) {
+            print('<span class="y">0' + (i + 1) + '</span>  ' + esc(s.title));
+          });
+          print('<span class="dim">abrindo a seção…</span>');
+          go("servicos");
+        },
+        stack: function () {
+          STACK.forEach(function (row) {
+            print('<span class="y">' + esc(row[0].toLowerCase()) + ':</span> ' + esc(row[1].join(", ")));
+          });
+        },
+        processo: function () {
+          print("1 conversa → 2 escopo fechado → 3 construção em ciclos → 4 entrega + suporte");
+          print('<span class="dim">abrindo a seção…</span>');
+          go("processo");
+        },
+        preco: function () {
+          print("preço fechado por escopo, por escrito, antes de começar.");
+          print('<span class="dim">conte o problema em "contato" e eu devolvo a proposta.</span>');
+        },
+        sobre: function () {
+          print("Gabriel Cerdeira — dev full-stack em São Paulo.");
+          print("Java/Spring + Angular no corporativo; cerdeira.software é a frente independente.");
+          print('<span class="dim">brutalismo suíço, alto contraste, zero card arredondado.</span>');
+        },
+        contato: function () {
+          print('instagram: <span class="y">@gabrielcerdeira</span> — DM aberta.');
+          print('<span class="dim">abrindo a seção…</span>');
+          go("contato");
+        },
+        limpar: function () { termOut.innerHTML = ""; }
+      };
+      COMMANDS["serviços"] = COMMANDS.servicos;
+      COMMANDS.servico = COMMANDS.servicos;
+      COMMANDS.ls = COMMANDS.servicos;
+      COMMANDS["preço"] = COMMANDS.preco;
+      COMMANDS["preços"] = COMMANDS.preco;
+      COMMANDS.precos = COMMANDS.preco;
+      COMMANDS.help = COMMANDS.ajuda;
+      COMMANDS.clear = COMMANDS.limpar;
+      COMMANDS.cls = COMMANDS.limpar;
+
+      function run(raw) {
+        var cmd = raw.trim().toLowerCase();
+        print('<span class="p">gabriel@cerdeira:~$</span> ' + esc(raw.trim()));
+        if (!cmd) return;
+        cmdHistory.unshift(raw.trim()); histIdx = -1;
+        if (COMMANDS[cmd]) COMMANDS[cmd]();
+        else print('<span class="r">comando não encontrado:</span> ' + esc(cmd) + ' <span class="dim">— tente "ajuda"</span>');
+      }
+
+      print('<span class="y">cerdeira.software</span> — serviços');
+      print('<span class="dim">carregando frentes de trabalho…</span>');
+      SERVICES.forEach(function (s, i) {
+        print('<span class="dim">[ok]</span> 0' + (i + 1) + '  ' + esc(s.title.toLowerCase()));
+      });
+      print('<span class="dim">digite</span> ajuda <span class="dim">ou toque num comando abaixo.</span>');
+
+      termOut.addEventListener("click", function () { termInput.focus(); });
+      document.getElementById("termForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        run(termInput.value);
+        termInput.value = "";
+      });
+      termInput.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (histIdx < cmdHistory.length - 1) { histIdx++; termInput.value = cmdHistory[histIdx]; }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (histIdx > 0) { histIdx--; termInput.value = cmdHistory[histIdx]; }
+          else { histIdx = -1; termInput.value = ""; }
+        }
+      });
+      var chips = ["ajuda", "servicos", "stack", "preco", "contato"];
+      var chipBox = document.getElementById("termChips");
+      chips.forEach(function (c) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = "$ " + c;
+        b.addEventListener("click", function () { run(c); });
+        chipBox.appendChild(b);
+      });
+
+      /* ---------- copy helpers ---------- */
+      function copyText(text, btn, doneLabel) {
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = doneLabel;
+          setTimeout(function () { btn.textContent = old; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else fallback();
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
+      document.getElementById("copyHandle").addEventListener("click", function () {
+        copyText("@gabrielcerdeira", this, "Copiado ✓");
+      });
+
+      /* ---------- brief builder ---------- */
+      var briefType = document.getElementById("briefType");
+      SERVICES.forEach(function (s) {
+        var o = document.createElement("option");
+        o.value = s.title; o.textContent = s.title;
+        briefType.appendChild(o);
+      });
+      var other = document.createElement("option");
+      other.value = "Outra coisa / ainda não sei";
+      other.textContent = "Outra coisa / ainda não sei";
+      briefType.appendChild(other);
+
+      var briefOut = document.getElementById("briefOut");
+      var briefCopy = document.getElementById("briefCopy");
+      var briefMsg = "";
+      document.getElementById("briefBuild").addEventListener("click", function () {
+        var problem = document.getElementById("briefText").value.trim();
+        briefMsg =
+          "Olá, Gabriel! Vim pela página da cerdeira.software.\n" +
+          "Tipo de projeto: " + briefType.value + ".\n" +
+          (problem ? "O problema: " + problem + "\n" : "") +
+          "Pode me passar caminho, escopo e preço?";
+        briefOut.textContent = briefMsg;
+        briefOut.classList.add("show");
+        briefCopy.hidden = false;
+      });
+      briefCopy.addEventListener("click", function () {
+        copyText(briefMsg, this, "Copiado ✓");
+      });
+    })();
+    </script>
+  </body>
 </html>

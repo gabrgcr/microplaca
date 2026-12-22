@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designer de Microplacas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <h2 class="app-title">Designer de Microplacas</h2>
+            <div class="header-actions">
+                <button class="btn-icon" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema claro/escuro" aria-tooltip="Alternar tema claro/escuro">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="high-contrast-toggle" aria-label="Alternar alto contraste" title="Modo alto contraste" aria-tooltip="Modo alto contraste">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 2v20"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toolbar -->
+    <nav class="toolbar" role="toolbar" aria-label="Barra de ferramentas">
+        <div class="toolbar-section">
+            <span class="toolbar-label">Arquivo</span>
+            <button class="btn btn--primary btn--sm" id="new-layout" aria-label="Criar novo layout" aria-tooltip="Criar novo layout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span class="btn-text">Novo</span>
+            </button>
+            <button class="btn btn--secondary btn--sm" id="save-layout" aria-label="Salvar layout" aria-tooltip="Salvar layout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span class="btn-text">Salvar</span>
+            </button>
+            <button class="btn btn--secondary btn--sm" id="import-layout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span class="btn-text">Importar JSON</span>
+            </button>
+        </div>
+        
+        <div class="toolbar-divider"></div>
+        
+        <div class="toolbar-section">
+            <span class="toolbar-label">Exportar</span>
+            <button class="btn btn--secondary btn--sm" id="export-excel" aria-label="Exportar para Excel" aria-tooltip="Exportar para Excel">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <span class="btn-text">Excel</span>
+            </button>
+            <button class="btn btn--secondary btn--sm" id="export-json" aria-label="Exportar para JSON" aria-tooltip="Exportar para JSON">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                <span class="btn-text">JSON</span>
+            </button>
+            <button class="btn btn--secondary btn--sm" id="print-layout" aria-label="Imprimir layout" aria-tooltip="Imprimir layout">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 6 2 18 2 18 9"/>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                <span class="btn-text">Imprimir</span>
+            </button>
+        </div>
+        
+        <div class="toolbar-divider"></div>
+        
+        <div class="toolbar-section">
+            <span class="toolbar-label">Edição</span>
+            <button class="btn btn--secondary btn--sm" id="undo" aria-label="Desfazer" disabled aria-tooltip="Desfazer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 7v6h6"/>
+                    <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                </svg>
+                <span class="btn-text">Desfazer</span>
+            </button>
+            <button class="btn btn--secondary btn--sm" id="redo" aria-label="Refazer" disabled aria-tooltip="Refazer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 7v6h-6"/>
+                    <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
+                </svg>
+                <span class="btn-text">Refazer</span>
+            </button>
+        </div>
+        
+        <div class="toolbar-divider"></div>
+        
+        <div class="toolbar-section">
+            <button class="btn btn--outline btn--sm" id="select-all">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M9 11l3 3L22 4"/>
+                </svg>
+                <span class="btn-text">Selecionar Tudo</span>
+            </button>
+            <button class="btn btn--outline btn--sm" id="clear-all">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
+                <span class="btn-text">Limpar Tudo</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-main">
+        <!-- Left Sidebar -->
+        <aside class="sidebar sidebar--left" id="left-sidebar" aria-label="Categorias">
+            <button class="sidebar-toggle" id="left-sidebar-toggle" aria-label="Alternar sidebar esquerdo" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            
+            <div class="sidebar-content">
+                <div class="sidebar-header">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <line x1="9" y1="3" x2="9" y2="21"/>
+                        <line x1="15" y1="3" x2="15" y2="21"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/>
+                        <line x1="3" y1="15" x2="21" y2="15"/>
+                    </svg>
+                    <h2>Categorias</h2>
+                </div>
+                
+                <div class="category-list" id="category-list" role="list">
+                    <!-- Categories will be rendered here -->
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3 class="sidebar-section-title">Legenda</h3>
+                    <div class="legend" id="legend">
+                        <!-- Legend will be rendered here -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Grid Area -->
+        <section class="grid-area">
+            <div class="grid-container">
+                <div class="plate-grid" id="plate-grid" role="grid" aria-label="Grade de microplaca 8x12">
+                    <!-- Grid will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="empty-state" id="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <line x1="9" y1="9" x2="15" y2="15"/>
+                    <line x1="15" y1="9" x2="9" y2="15"/>
+                </svg>
+                <h3>Nenhum layout criado</h3>
+                <p>Comece selecionando poços e aplicando categorias</p>
+                <button class="btn btn--primary" id="empty-state-create">Criar primeiro layout</button>
+            </div>
+        </section>
+
+        <!-- Right Sidebar -->
+        <aside class="sidebar sidebar--right" id="right-sidebar" aria-label="Estatísticas e configurações">
+            <button class="sidebar-toggle" id="right-sidebar-toggle" aria-label="Alternar sidebar direito" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"/>
+                    <line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/>
+                </svg>
+            </button>
+            
+            <div class="sidebar-content">
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Estatísticas</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="stat-item">
+                            <span class="stat-label">Total de poços:</span>
+                            <span class="stat-value" id="stat-total">96</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Poços preenchidos:</span>
+                            <span class="stat-value" id="stat-filled">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Poços vazios:</span>
+                            <span class="stat-value" id="stat-empty">96</span>
+                        </div>
+                        <div id="category-stats" class="category-stats">
+                            <!-- Category statistics will be rendered here -->
+                        </div>
+                        <div class="chart-container" style="margin-top: 20px; height: 200px; position: relative;">
+                            <canvas id="plate-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card__header">
+                        <h3>Configuração</h3>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-group">
+                            <label class="form-label" for="plate-name">Nome da Placa:</label>
+                            <input type="text" id="plate-name" class="form-control" placeholder="Ex: Experimento 001" aria-label="Nome da placa">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="plate-date">Data:</label>
+                            <input type="date" id="plate-date" class="form-control" aria-label="Data da placa">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="researcher">Pesquisador:</label>
+                            <input type="text" id="researcher" class="form-control" placeholder="Nome do pesquisador" aria-label="Nome do pesquisador">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Selection Toolbar (Floating Footer) -->
+    <div class="selection-toolbar" id="selection-toolbar" role="toolbar" aria-label="Ações de seleção">
+        <div class="selection-info">
+            <span id="selection-count" aria-live="polite">0 poços selecionados</span>
+        </div>
+        <div class="selection-actions">
+            <select id="apply-category" class="form-control" aria-label="Aplicar categoria aos poços selecionados">
+                <option value="">Aplicar Categoria...</option>
+            </select>
+            <button class="btn btn--secondary btn--sm" id="annotate-selected" aria-label="Anotar poços selecionados">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+                Anotar
+            </button>
+            <button class="btn btn--secondary btn--sm" id="clear-selected" aria-label="Limpar poços selecionados">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                Limpar
+            </button>
+            <button class="btn btn--outline btn--sm" id="cancel-selection" aria-label="Cancelar seleção">
+                Cancelar
+            </button>
+        </div>
+    </div>
+
+    <!-- Annotation Modal -->
+    <div class="modal-backdrop" id="annotation-modal-backdrop">
+        <div class="modal" role="dialog" aria-labelledby="annotation-modal-title" aria-modal="true">
+            <div class="modal-header">
+                <h2 id="annotation-modal-title">Adicionar Anotação</h2>
+                <button class="btn-icon" id="close-annotation-modal" aria-label="Fechar modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="annotation-text">Anotação:</label>
+                    <textarea id="annotation-text" class="form-control" rows="4" placeholder="Digite sua anotação..." aria-label="Texto da anotação"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--outline" id="cancel-annotation">Cancelar</button>
+                <button class="btn btn--primary" id="save-annotation">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
